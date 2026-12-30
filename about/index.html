@@ -1150,5 +1150,48 @@ async function checkAddress() {
   }
 })();
 </script>
+<script id="serena-2027-switch">
+(function () {
+  const cutoff = Date.parse('2027-01-01T00:00:00+08:00');
+  const pairs = [["活動期間 2026/12/31 前限時申請，享試用 12 個月超低優惠，免啟用費（收到第一張訂單才起算）。", "各店適用的優惠方案不同，歡迎加 LINE 了解最新方案。"], ["一個窗口搞定外送雙平台＆LINE Pay（2026/12/31 前申請享試用 12 個月超低優惠）：", "一個窗口搞定外送雙平台＆LINE Pay（優惠方案依各店條件而異）："], ["2026/12/31 前限時申請", "限時優惠方案，歡迎加 LINE 了解"], ["台南、彰化、南投、雲林、嘉義、屏東、宜蘭、苗栗", "花蓮、彰化、南投、雲林、嘉義、屏東、宜蘭、苗栗"]];
+  let applied = false;
+  function apply() {
+    if (applied || Date.now() < cutoff || !document.body) return;
+    applied = true;
+    document.querySelectorAll('.sc-short').forEach(e => {
+      if (e.textContent.includes('2026/12/31')) e.innerHTML = '限時優惠方案<br>加 LINE 了解';
+    });
+    const offer = document.getElementById('ue-q-offer');
+    if (offer) offer.innerHTML = "🌟 你的店在限時優惠縣市！優惠條件依各店情況而異，<strong>歡迎加 LINE</strong>，我幫你確認目前適用的方案。";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (!n.parentElement || ['SCRIPT','STYLE'].includes(n.parentElement.tagName)) continue;
+      let t = n.nodeValue;
+      pairs.forEach(([a,b]) => { t = t.split(a).join(b); });
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+    document.querySelectorAll('span').forEach(e => {
+      if (!e.children.length && e.textContent.trim() === '台南' &&
+          e.parentElement.textContent.includes('彰化') &&
+          e.parentElement.textContent.includes('苗栗')) e.textContent = '花蓮';
+    });
+    if (typeof UE_QUIZ_DATA !== 'undefined') {
+      UE_QUIZ_DATA.forEach((q,i) => {
+        if (q.k === '地區') {
+          q.o.forEach(o => { if (o[1] === 'offer') o[0] = '花蓮、彰化、南投、雲林、嘉義、屏東、宜蘭、苗栗'; });
+          const body = document.getElementById('ue-q-body');
+          if (body && !body.classList.contains('ue-hidden') && typeof ueQi !== 'undefined' && ueQi === i) ueRenderQuiz();
+        }
+      });
+    }
+  }
+  document.addEventListener('DOMContentLoaded', apply);
+  document.addEventListener('visibilitychange', apply);
+  window.addEventListener('pageshow', apply);
+  setInterval(apply, 30000);
+  apply();
+})();
+</script>
 </body>
 </html>
